@@ -75,6 +75,16 @@ test("companies can't see or change each other's data", async (t) => {
     ok(await fails(() => as(C, "c@other.co", "insert into org_invites (org_id, email) values ($1, 'x@y.co')", [bOrg])), "members (not owners) can't invite");
   });
 
+  await t.test("at most 3 companies per person", async () => {
+    // C already belongs to Other Co by invite; that doesn't count against C's 3
+    for (const name of ["C One", "C Two", "C Three"]) {
+      ok(!(await fails(() => as(C, "c@other.co", `select create_organization('${name}')`))), `starts ${name}`);
+    }
+    ok(await fails(() => as(C, "c@other.co", "select create_organization('C Four')")), "can't start a 4th");
+    ok((await db.query(`select count(*)::int n from organizations where created_by = '${C}'`)).rows[0].n === 3, "still 3");
+    ok(!(await fails(() => as(B, "b@other.co", "select create_organization('B Two')"))), "others aren't affected");
+  });
+
   await t.test("signed out", async () => {
     ok((await count(null, "", "tasks")) === 0, "sees nothing");
     ok(await fails(() => as(null, "", "select create_organization('x')")), "can't create companies");

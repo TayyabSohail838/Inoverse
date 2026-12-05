@@ -67,6 +67,8 @@ language sql stable security definer set search_path = public as $$
 $$;
 
 -- New company: creates it, makes you its owner, and starts its company profile.
+-- One person can start at most 3 companies (each has its own AI allowance, so this
+-- keeps one person from multiplying theirs). Being invited to others doesn't count.
 create or replace function public.create_organization(org_name text) returns organizations
 language plpgsql security definer set search_path = public as $$
 declare
@@ -75,6 +77,11 @@ declare
 begin
   if uid is null then raise exception 'Sign in first.'; end if;
   if coalesce(trim(org_name), '') = '' then raise exception 'Give the company a name.'; end if;
+  -- one at a time per person, so two quick requests can't both slip under the limit
+  perform pg_advisory_xact_lock(hashtext('create-org:' || uid::text));
+  if (select count(*) from organizations where created_by = uid) >= 3 then
+    raise exception 'You can start up to 3 companies, and you already have 3.';
+  end if;
   insert into organizations (name, created_by) values (left(trim(org_name), 200), uid) returning * into o;
   insert into memberships (org_id, user_id, role, email)
     values (o.id, uid, 'owner', coalesce(auth.jwt() ->> 'email', ''));
