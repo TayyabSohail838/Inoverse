@@ -208,12 +208,19 @@ address, so a reload goes straight to the app and Back returns to the landing pa
 
 | Section | Globe | Colour |
 |---|---|---|
-| Hero: "This isn't a chatbot. It's your whole C-suite." | right, large, melted | cycles CFO → CTO → Legal → CMO → HR → CRO → CEO; "Speaking as" bottom-left |
+| Hero: "This isn't a chatbot. It's your whole C-suite." | right, large, melted, **speaking** (soft pretend voice) with a voice waveform inside | cycles CFO → CTO → Legal → CMO → HR → CRO → CEO; "Speaking as" bottom-left |
 | Statement: "Inovo doesn't just reply. It runs the room." | left, medium, fully melted | CMO |
 | Meet your executives (12 role cards) | top-right, small | the hovered role, else CEO |
 | We gave Inovo a shape | centre, large, almost round | cycles idle → listening → thinking → speaking; click a state to hold it |
 | What it does (6 feature cards) | bottom-left, small, melted | CTO |
 | Close: "You're not hiring a bot. You're meeting your team." | centre | Cofounder |
+
+**Voice waveform (hero only):** 35 hairline bars (1.2px, `.globe-voice`, drawn inside `<Globe>`
+as children) across the dark middle of the globe, so people see at a glance that Inovo talks.
+Kept quiet: role colour with a lightly tinted centre, a faint 4px glow, 70% opacity,
+`mix-blend-mode: screen`, faded ends, and only a gentle rise in the middle (no spike). Each bar
+has its own rhythm, and they grow with the globe's voice level (`--lvl`). They follow the globe
+via `--gx`/`--gy`/`--gr`, fade out when you leave the hero, and stand still with reduced motion.
 
 Between sections the globe's position, size, turn and melt are blended with the scroll
 (smoothstep), and the globe glides to them. Fast scrolling adds `energy`, which makes the

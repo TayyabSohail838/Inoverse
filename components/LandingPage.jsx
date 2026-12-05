@@ -38,6 +38,17 @@ const FEATURES = [
   ["English & Urdu, hands-free", "Talk out loud in either language. Inovo answers in a natural voice and keeps the conversation going."],
 ];
 
+// the voice waveform inside the hero globe: bar heights shaped like a voice (tall in the
+// middle, low at the ends), each bar with its own rhythm so it never looks like a loop
+const WAVE = Array.from({ length: 35 }, (_, i) => {
+  const d = (i - 17) / 17;
+  return {
+    h: (0.25 + 0.5 * Math.exp(-d * d * 2.6)).toFixed(3), // a gentle rise in the middle, not a spike
+    dur: (0.62 + ((i * 37) % 11) * 0.06).toFixed(2),
+    delay: (-((i * 53) % 17) * 0.07).toFixed(2),
+  };
+});
+
 const ease = (t) => t * t * (3 - 2 * t);
 const lerp = (a, b, t) => a + (b - a) * t;
 
@@ -153,22 +164,25 @@ export default function LandingPage({ onEnter }) {
     return () => clearInterval(t);
   }, [active, demo.auto]);
 
-  // a pretend voice level so "Listening" and "Speaking" move like the real thing
-  const shownState = active === 3 ? demo.state : "idle";
+  // a pretend voice level so "Listening" and "Speaking" move like the real thing.
+  // In the hero the globe is speaking as the executive shown, so people see it can talk.
+  const shownState = active === 3 ? demo.state : active === 0 ? "speaking" : "idle";
   useEffect(() => {
     if (shownState !== "listening" && shownState !== "speaking") {
       levelRef.current = 0;
       return;
     }
+    // the hero talks more softly, so the melted globe keeps its calm shape
+    const soft = active === 0 ? 0.45 : 1;
     let raf;
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
       const s = now / 1000;
-      levelRef.current = 0.02 + 0.06 * Math.abs(Math.sin(s * 5.3) * Math.sin(s * 1.9 + 1));
+      levelRef.current = soft * (0.02 + 0.06 * Math.abs(Math.sin(s * 5.3) * Math.sin(s * 1.9 + 1)));
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [shownState]);
+  }, [shownState, active]);
 
   function start() {
     if (leavingRef.current) return;
@@ -199,7 +213,15 @@ export default function LandingPage({ onEnter }) {
         color2={role.color2}
         motionRef={motionRef}
         className="globe-stage"
-      />
+      >
+        <div className={`globe-voice ${active === 0 && !leaving ? "on" : ""}`}>
+          {WAVE.map((b, i) => (
+            <i key={i} style={{ "--h": b.h, "--dur": `${b.dur}s`, "--delay": `${b.delay}s` }}>
+              <b />
+            </i>
+          ))}
+        </div>
+      </Globe>
 
       {/* loader */}
       <div className="lp-loader" aria-hidden={ready}>

@@ -51,6 +51,55 @@
   transform: translate(-50%, -50%);
 }
 
+/* voice waveform inside the hero globe: it's speaking, so people see Inovo talks.
+   Thin bars in the role colour, glowing out of the dark middle; they grow with the
+   voice level (--lvl) and fade in only on the hero. */
+.globe-voice {
+  position: absolute;
+  left: var(--gx, 50%);
+  top: var(--gy, 50%);
+  z-index: 2;
+  width: calc(var(--gr, 200px) * 1.35);
+  height: calc(var(--gr, 200px) * 0.4);
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  /* soft ends, so the line melts into the liquid */
+  mask-image: linear-gradient(90deg, transparent, #000 18%, #000 82%, transparent);
+}
+.lp.ready .globe-voice.on {
+  opacity: 0.7;
+}
+.globe-voice i {
+  display: block;
+  width: 1.2px;
+  height: 100%;
+  transform: scaleY(calc(var(--h) * (0.55 + var(--lvl, 0) * 1.6)));
+  transition: transform 0.12s linear;
+}
+.globe-voice b {
+  display: block;
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(180deg, transparent, var(--role) 35%, color-mix(in srgb, var(--role) 55%, var(--cotton)) 50%, var(--role) 65%, transparent);
+  box-shadow: 0 0 4px color-mix(in srgb, var(--role) 30%, transparent);
+  transition: background 0.8s ease, box-shadow 0.8s ease;
+  animation: voice-bar var(--dur, 0.8s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@keyframes voice-bar {
+  from {
+    transform: scaleY(0.18);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 /* ---------- loader ---------- */
 .lp-loader {
   position: fixed;
@@ -704,6 +753,11 @@
   .lp-hero-role b,
   .lp-scrollcue::after {
     animation: none;
+  }
+  /* still bars: still shows a voice, without the motion */
+  .globe-voice b {
+    animation: none;
+    transform: scaleY(0.6);
   }
   .lp-scroll {
     scroll-behavior: auto;

@@ -134,7 +134,8 @@ const LOOK = {
 //   blob   0-1: how much the sphere melts into an organic, liquid blob
 //   energy 0-1: a burst of wobble (the landing feeds in how fast you scroll)
 // The globe glides toward these values, so they can jump between sections.
-export default function Globe({ state, levelRef, color, color2, motionRef, className = "" }) {
+// children are drawn inside the wrapper, so they can use --gx, --gy, --gr and --lvl too.
+export default function Globe({ state, levelRef, color, color2, motionRef, className = "", children }) {
   const wrapRef = useRef(null);
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -330,6 +331,7 @@ export default function Globe({ state, levelRef, color, color2, motionRef, class
         <i />
         <i />
       </div>
+      {children}
     </div>
   );
 }
